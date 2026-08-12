@@ -1,12 +1,20 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import planSeed from "../../../data/plan.json";
 import { usePlan } from "@/context/PlanProvider";
 import { formatShortDate, todayISO } from "@/lib/dates";
 
+function defaultLogDate() {
+  const today = todayISO();
+  if (today < planSeed.planStart) return planSeed.planStart;
+  if (today > planSeed.race.date) return planSeed.race.date;
+  return today;
+}
+
 export default function LogPage() {
   const { state, hydrated, logRun, removeLoggedRun, completeWithMiles } = usePlan();
-  const [date, setDate] = useState(todayISO());
+  const [date, setDate] = useState(defaultLogDate);
   const [miles, setMiles] = useState("");
   const [duration, setDuration] = useState("");
   const [effort, setEffort] = useState("");

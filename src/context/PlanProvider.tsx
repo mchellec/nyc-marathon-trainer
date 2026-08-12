@@ -2,23 +2,26 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
-  addLoggedRun,
-  completeWorkoutWithMiles,
-  cycleStatus,
-  deleteLoggedRun,
-  loadState,
-  resetState,
-  saveState,
-  updateWorkoutStatus,
-} from "@/lib/storage";
+  completeWithMiles,
+  cycleWorkoutStatus,
+  getHydratedSnapshot,
+  getServerHydratedSnapshot,
+  getServerSnapshot,
+  getSnapshot,
+  hydratePlanStore,
+  logRun,
+  removeLoggedRun,
+  resetPlan,
+  setWorkoutStatus,
+  subscribe,
+} from "@/lib/plan-store";
 import type { AppState, LoggedRun, WorkoutStatus } from "@/lib/types";
 
 interface PlanContextValue {
@@ -40,82 +43,29 @@ interface PlanContextValue {
 const PlanContext = createContext<PlanContextValue | null>(null);
 
 export function PlanProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(() => loadState());
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setState(loadState());
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    saveState(state);
-  }, [state, hydrated]);
-
-  const setStatus = useCallback(
-    (workoutId: string, status: WorkoutStatus, actualMiles?: number | null) => {
-      setState((prev) => updateWorkoutStatus(prev, workoutId, status, actualMiles));
-    },
-    [],
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    getHydratedSnapshot,
+    getServerHydratedSnapshot,
   );
 
-  const cycleWorkoutStatus = useCallback((workoutId: string) => {
-    setState((prev) => {
-      const workout = prev.workouts.find((w) => w.id === workoutId);
-      if (!workout) return prev;
-      const next = cycleStatus(workout.status);
-      return updateWorkoutStatus(prev, workoutId, next);
-    });
+  useEffect(() => {
+    hydratePlanStore();
   }, []);
 
-  const completeWithMiles = useCallback(
-    (
-      workoutId: string,
-      miles: number,
-      notes?: string,
-      extras?: { durationMinutes?: number | null; effort?: number | null },
-    ) => {
-      setState((prev) =>
-        completeWorkoutWithMiles(prev, workoutId, miles, notes, extras),
-      );
-    },
-    [],
-  );
-
-  const logRun = useCallback((run: Omit<LoggedRun, "id" | "createdAt">) => {
-    setState((prev) => addLoggedRun(prev, run));
-  }, []);
-
-  const removeLoggedRun = useCallback((runId: string) => {
-    setState((prev) => deleteLoggedRun(prev, runId));
-  }, []);
-
-  const reset = useCallback(() => {
-    setState(resetState());
-  }, []);
-
-  const value = useMemo(
+  const value = useMemo<PlanContextValue>(
     () => ({
       state,
       hydrated,
-      setStatus,
+      setStatus: setWorkoutStatus,
       cycleWorkoutStatus,
       completeWithMiles,
       logRun,
       removeLoggedRun,
-      reset,
+      reset: resetPlan,
     }),
-    [
-      state,
-      hydrated,
-      setStatus,
-      cycleWorkoutStatus,
-      completeWithMiles,
-      logRun,
-      removeLoggedRun,
-      reset,
-    ],
+    [state, hydrated],
   );
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>;
