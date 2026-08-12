@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #eef3f1;
+  --bg-accent: #d9e8e2;
+  --surface: #fbfcfb;
+  --ink: #1c2a26;
+  --muted: #5d6f68;
+  --border: #d5e0db;
+  --border-strong: #b7c9c0;
+  --accent: #1f6b57;
+  --accent-soft: color-mix(in oklab, var(--accent) 22%, white);
+  --chip: #e7eeeb;
+  --today-bg: color-mix(in oklab, var(--accent) 8%, white);
+  --done: #1f6b57;
+  --done-bg: #d9efe6;
+  --partial: #9a6b16;
+  --partial-bg: #f5e7c5;
+  --skip: #6b7280;
+  --skip-bg: #e8eaed;
+  --easy: #2a6f8f;
+  --long: #b45309;
+  --cross: #5b6b9a;
+  --race: #9f1239;
+  --optional: #64748b;
+  --chart-planned: #9bb7ad;
+  --chart-done: #1f6b57;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--bg-accent), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #e7eef5, transparent 50%),
+    linear-gradient(180deg, #f4f7f5 0%, var(--bg) 40%, #e9f0ec 100%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}
+
+.animate-fade {
+  animation: fade-in 0.45s ease-out both;
+}
+
+.stagger > * {
+  animation: rise 0.45s ease-out both;
+}
+
+.stagger > *:nth-child(1) {
+  animation-delay: 0.02s;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 0.2s;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 0.26s;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
