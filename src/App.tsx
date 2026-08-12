@@ -192,7 +192,7 @@ function RunLog({
             type="number"
             step="0.1"
             min="0"
-            placeholder="6.2"
+            placeholder="e.g. 5.0"
             value={distance}
             onChange={(e) => setDistance(e.target.value)}
           />
@@ -204,7 +204,7 @@ function RunLog({
             type="number"
             step="1"
             min="0"
-            placeholder="52"
+            placeholder="e.g. 45"
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
           />
