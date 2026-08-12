@@ -20,15 +20,24 @@ export function plannedMilesForWorkout(w: Workout): number {
   return w.plannedMiles ?? 0;
 }
 
+export function weekNumbers(state: AppState): number[] {
+  return [...new Set(state.workouts.map((w) => w.weekNumber))].sort((a, b) => a - b);
+}
+
 export function getCurrentWeekNumber(state: AppState, today = new Date()): number {
-  const weekStart = startOfWeek(today, { weekStartsOn: 1 });
-  const iso = toISODate(weekStart);
-  const match = state.workouts.find((w) => w.date === iso);
-  if (match) return match.weekNumber;
+  const weekStartIso = toISODate(startOfWeek(today, { weekStartsOn: 1 }));
+  const inCurrentWeek = state.workouts.find((w) => {
+    const workoutWeekStart = toISODate(
+      startOfWeek(parseISO(w.date), { weekStartsOn: 1 }),
+    );
+    return workoutWeekStart === weekStartIso;
+  });
+  if (inCurrentWeek) return inCurrentWeek.weekNumber;
 
   const raceDate = parseISO(state.race.date);
-  if (today > raceDate) return Math.max(...state.workouts.map((w) => w.weekNumber));
-  return state.workouts[0]?.weekNumber ?? 1;
+  const numbers = weekNumbers(state);
+  if (today > raceDate) return numbers[numbers.length - 1] ?? 1;
+  return numbers[0] ?? 1;
 }
 
 export function workoutsForWeek(state: AppState, weekNumber: number): Workout[] {
@@ -76,9 +85,7 @@ export function planProgress(state: AppState) {
 }
 
 export function weeklyChartData(state: AppState) {
-  const maxWeek = Math.max(...state.workouts.map((w) => w.weekNumber));
-  return Array.from({ length: maxWeek }, (_, i) => {
-    const weekNumber = i + 1;
+  return weekNumbers(state).map((weekNumber) => {
     const { planned, done, workouts } = weekMileage(state, weekNumber);
     return {
       week: `W${weekNumber}`,
@@ -88,6 +95,13 @@ export function weeklyChartData(state: AppState) {
       label: workouts[0]?.date ?? "",
     };
   });
+}
+
+export function earliestWorkoutDate(state: AppState): string {
+  return state.workouts.reduce(
+    (min, w) => (w.date < min ? w.date : min),
+    state.planStart,
+  );
 }
 
 export function totalMilesLogged(state: AppState): number {

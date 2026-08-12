@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${manrope.variable} ${fraunces.variable} h-full`}>
       <body className="min-h-full antialiased">
         <PlanProvider>
-          <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pb-24 pt-6 sm:px-5">
+          <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pb-28 pt-6 sm:px-5">
             {children}
           </div>
           <AppNav />
