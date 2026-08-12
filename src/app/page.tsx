@@ -67,7 +67,11 @@ export default function DashboardPage() {
           hint={`${progress.touched} of ${progress.total} workouts`}
         />
         <StatTile label="Miles logged" value={`${milesLogged}`} hint="all sources" />
-        <StatTile label="Current week" value={`W${weekNumber}`} hint="of 11" />
+        <StatTile
+          label="Current week"
+          value={`W${weekNumber}`}
+          hint={weekNumber === 0 ? "pre-plan kickoff" : "of 11 plan weeks"}
+        />
       </section>
 
       <section className="space-y-3">

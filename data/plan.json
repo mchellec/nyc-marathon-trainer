@@ -14,6 +14,18 @@
   ],
   "workouts": [
     {
+      "id": "w000",
+      "date": "2026-08-15",
+      "weekNumber": 0,
+      "type": "easy",
+      "plannedMiles": 12,
+      "title": "Easy 12 mi",
+      "notes": "Easy effort, conversational pace. Pre-plan kickoff before Week 1 starts Monday.",
+      "status": "planned",
+      "actualMiles": null,
+      "completedAt": null
+    },
+    {
       "id": "w001",
       "date": "2026-08-17",
       "weekNumber": 1,

@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { WorkoutRow } from "@/components/WorkoutRow";
 import { usePlan } from "@/context/PlanProvider";
-import { formatWeekRange } from "@/lib/dates";
-import { getCurrentWeekNumber, weekMileage } from "@/lib/stats";
+import { startOfWeek, parseISO } from "date-fns";
+import { formatWeekRange, toISODate } from "@/lib/dates";
+import { getCurrentWeekNumber, weekMileage, weekNumbers } from "@/lib/stats";
 
 export default function PlanPage() {
   const { state, hydrated, cycleWorkoutStatus, completeWithMiles } = usePlan();
@@ -12,17 +13,17 @@ export default function PlanPage() {
   const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
   const weekNumber = selectedWeek ?? currentWeek;
 
-  const maxWeek = useMemo(
-    () => Math.max(...state.workouts.map((w) => w.weekNumber)),
-    [state.workouts],
-  );
+  const weeks = useMemo(() => weekNumbers(state), [state]);
 
   if (!hydrated) {
     return <p className="text-sm text-[var(--muted)]">Loading plan…</p>;
   }
 
   const { planned, done, workouts } = weekMileage(state, weekNumber);
-  const weekStart = workouts[0]?.date ?? state.planStart;
+  const weekStart = workouts[0]
+    ? toISODate(startOfWeek(parseISO(workouts[0].date), { weekStartsOn: 1 }))
+    : state.planStart;
+  const weekLabel = weekNumber === 0 ? "Week 0 · Pre-plan" : `Week ${weekNumber}`;
 
   return (
     <main className="animate-fade space-y-6">
@@ -32,13 +33,13 @@ export default function PlanPage() {
         </p>
         <h1 className="font-display text-3xl tracking-tight text-[var(--ink)]">Plan</h1>
         <p className="text-sm leading-relaxed text-[var(--muted)]">
-          Week-by-week from {formatWeekRange(state.planStart).split(" – ")[0]} through race
-          day. Tap ○ to cycle status: planned → done → partial → skipped.
+          Pre-plan kickoff plus weeks from {formatWeekRange(state.planStart).split(" – ")[0]}{" "}
+          through race day. Tap ○ to cycle status: planned → done → partial → skipped.
         </p>
       </header>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {Array.from({ length: maxWeek }, (_, i) => i + 1).map((w) => {
+        {weeks.map((w) => {
           const active = w === weekNumber;
           return (
             <button
@@ -53,6 +54,7 @@ export default function PlanPage() {
               aria-pressed={active}
             >
               W{w}
+              {w === 0 ? " · pre" : ""}
               {w === currentWeek ? " · now" : ""}
             </button>
           );
@@ -62,7 +64,7 @@ export default function PlanPage() {
       <section className="space-y-1">
         <div className="flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
           <div>
-            <h2 className="font-display text-xl text-[var(--ink)]">Week {weekNumber}</h2>
+            <h2 className="font-display text-xl text-[var(--ink)]">{weekLabel}</h2>
             <p className="text-sm text-[var(--muted)]">{formatWeekRange(weekStart)}</p>
           </div>
           <p className="text-right text-sm font-medium text-[var(--ink)]">
