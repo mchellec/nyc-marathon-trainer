@@ -1,0 +1,10 @@
+{
+  "name": "NYC Marathon Trainer",
+  "install": "npm ci",
+  "terminals": [
+    {
+      "name": "dev",
+      "command": "npm run dev"
+    }
+  ]
+}
